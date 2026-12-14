@@ -26,7 +26,7 @@ self.addEventListener('fetch', (e) => {
   const req = e.request;
   if (req.method !== 'GET' || !req.url.startsWith(self.location.origin)) return;
 
-  // 页面导航：网络优先，离线回退缓存
+  // 页面导航：网络优先，离线回退到缓存
   if (req.mode === 'navigate') {
     e.respondWith(
       fetch(req).then((res) => {

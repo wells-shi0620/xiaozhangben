@@ -15,12 +15,15 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
-  build:
+  deploy:
     runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
     steps:
       - uses: actions/checkout@v4
 
-      - name: 由 SVG 渲染应用图标
+      - name: Generate PNG icons from SVG
         run: |
           set -e
           sudo apt-get update -qq
@@ -29,7 +32,7 @@ jobs:
           rsvg-convert -w 512 -h 512 icon.svg -o icons/icon-512.png
           rsvg-convert -w 192 -h 192 icon.svg -o icons/icon-192.png
           rsvg-convert -w 180 -h 180 icon.svg -o icons/icon-180.png
-          ls -l icons
+          ls -la icons
 
       - uses: actions/configure-pages@v5
         with:
@@ -39,4 +42,5 @@ jobs:
         with:
           path: .
 
-      - uses: actions/deploy-pages@v4
+      - id: deployment
+        uses: actions/deploy-pages@v4
