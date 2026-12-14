@@ -1,0 +1,42 @@
+name: deploy-pages
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: 由 SVG 渲染应用图标
+        run: |
+          set -e
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq librsvg2-bin
+          mkdir -p icons
+          rsvg-convert -w 512 -h 512 icon.svg -o icons/icon-512.png
+          rsvg-convert -w 192 -h 192 icon.svg -o icons/icon-192.png
+          rsvg-convert -w 180 -h 180 icon.svg -o icons/icon-180.png
+          ls -l icons
+
+      - uses: actions/configure-pages@v5
+        with:
+          enablement: true
+
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: .
+
+      - uses: actions/deploy-pages@v4
